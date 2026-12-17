@@ -156,6 +156,24 @@ def publish_discovery(
     }
     client.publish(f"homeassistant/sensor/{last_time_unique}/config", json.dumps(last_time_cfg), qos=1, retain=True)
 
+    # MQTT event entity (HA 2023.8+): one event per physical/HA preset press.
+    # Unlike the Last Preset sensor it keeps the last press and its time.
+    event_unique = f"bose_{device_id}_preset_pressed"
+    event_cfg = {
+        "name": "Preset Pressed",
+        "unique_id": event_unique,
+        "object_id": event_unique,
+        "state_topic": f"{base}/preset_event",
+        "event_types": [f"preset_{n}" for n in range(1, 7)],
+        "device_class": "button",
+        "icon": "mdi:gesture-tap-button",
+        "device": device,
+        "availability_topic": availability_topic,
+        "payload_available": "online",
+        "payload_not_available": "offline",
+    }
+    client.publish(f"homeassistant/event/{event_unique}/config", json.dumps(event_cfg), qos=1, retain=True)
+
     last_error_unique = f"bose_{device_id}_last_error"
     last_error_cfg = {
         "name": "Last Error",

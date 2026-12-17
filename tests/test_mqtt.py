@@ -110,7 +110,7 @@ class TestMqtt(unittest.TestCase):
 
         publish_discovery(client, device_id, friendly, model, presets, availability_topic)
 
-        self.assertEqual(client.publish.call_count, 10)
+        self.assertEqual(client.publish.call_count, 11)
         expected_topics = {
             f"homeassistant/button/bose_{device_id}_preset_1/config",
             f"homeassistant/button/bose_{device_id}_preset_2/config",
@@ -118,9 +118,20 @@ class TestMqtt(unittest.TestCase):
             f"homeassistant/binary_sensor/bose_{device_id}_ws_connected/config",
             f"homeassistant/sensor/bose_{device_id}_last_preset/config",
             f"homeassistant/sensor/bose_{device_id}_last_preset_time/config",
+            f"homeassistant/event/bose_{device_id}_preset_pressed/config",
         }
         actual_topics = {call.args[0] for call in client.publish.call_args_list}
         self.assertTrue(expected_topics.issubset(actual_topics))
+
+    def test_publish_discovery_event_entity(self):
+        client = MagicMock()
+        publish_discovery(client, "dev1", "Bose", "SoundTouch 10", {}, "bose_bridge/dev1/availability")
+        cfgs = {c.args[0]: json.loads(c.args[1]) for c in client.publish.call_args_list}
+        ev = cfgs["homeassistant/event/bose_dev1_preset_pressed/config"]
+        self.assertEqual(ev["state_topic"], "bose_bridge/dev1/preset_event")
+        self.assertEqual(ev["event_types"], [f"preset_{n}" for n in range(1, 7)])
+        ts = cfgs["homeassistant/sensor/bose_dev1_last_preset_time/config"]
+        self.assertEqual(ts["device_class"], "timestamp")
 
 
 if __name__ == "__main__":

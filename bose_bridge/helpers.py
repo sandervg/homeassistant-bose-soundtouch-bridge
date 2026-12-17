@@ -3,8 +3,19 @@ import re
 import xml.etree.ElementTree as ET
 import urllib.request
 import time
+from datetime import datetime
 
 _mime_cache = {}
+
+
+def now_timestamp() -> str:
+    """Current local time as an ISO 8601 string WITH a UTC offset.
+
+    Home Assistant rejects a naive datetime for a sensor with
+    ``device_class: timestamp`` ("missing timezone information"), which left
+    the Last Preset Time sensor stuck on ``unknown`` (#10).
+    """
+    return datetime.now().astimezone().isoformat(timespec="seconds")
 
 def _clean_url(url: str | None) -> str:
     """Clean and validate a URL (strips quotes, backticks, and whitespace)."""

@@ -1,7 +1,6 @@
 import json
 import threading
 import time
-from datetime import datetime
 
 try:
     import websocket
@@ -19,6 +18,7 @@ from bose_bridge.helpers import (
     _parse_ws_preset_id,
     apply_preset_meta_overrides,
     build_didl,
+    now_timestamp,
 )
 from bose_bridge.metadata import lookup_station
 from bose_bridge.mqtt import MqttPublisher, fetch_mqtt_creds, publish_discovery
@@ -52,11 +52,11 @@ class SpeakerBridge:
                 }
         return res
 
-    def _update_ha_status(self, key: str, value: str):
+    def _update_ha_status(self, key: str, value: str, retain: bool = True):
         if not self.device_id:
             return
         topic = f"bose_bridge/{self.device_id}/{key}"
-        self.mqtt_pub.publish(topic, value)
+        self.mqtt_pub.publish(topic, value, retain=retain)
         
         # If it's a preset button, publish an empty value shortly after 
         # to ensure the next press of the same button triggers HA again.
@@ -71,7 +71,14 @@ class SpeakerBridge:
             # 1. Always report to HA first (allows using presets as generic triggers)
             print(f"[{self.host}] reporting preset {n} to Home Assistant")
             self._update_ha_status("last_preset", str(n))
-            self._update_ha_status("last_preset_time", datetime.now().isoformat())
+            self._update_ha_status("last_preset_time", now_timestamp())
+            # Event entity: keeps the last press + its time and fires on every
+            # press, so automations don't depend on the 1 s reset of last_preset.
+            # Never retained: a retained event would replay as a fresh press each
+            # time Home Assistant (re)subscribes.
+            self._update_ha_status(
+                "preset_event", json.dumps({"event_type": f"preset_{n}"}), retain=False
+            )
 
             # 2. Check if we have a URL to play ourselves
             if n not in self.presets:

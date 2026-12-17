@@ -71,6 +71,22 @@ action:
       media_type: playlist
 ```
 
+**Alternative: the Preset Pressed event entity (1.8.6+)**
+The bridge also creates an MQTT event entity, `event.bose_<id>_preset_pressed`,
+with event types `preset_1` … `preset_6`. It fires on every press (also the
+same button twice in a row) and keeps the last press and its time, so it does
+not flip back to `unknown` like the Last Preset sensor does:
+
+```yaml
+trigger:
+  - platform: state
+    entity_id: event.bose_soundtouch_preset_pressed # Adjust to your entity
+    attribute: event_type
+condition:
+  - condition: template
+    value_template: "{{ trigger.to_state.attributes.event_type == 'preset_1' }}"
+```
+
 ### Advanced Usage: Full Bose Preset Control with Music Assistant
 For more complex setups where you want to use all 6 preset buttons for different actions, see our complete example automation:
 
