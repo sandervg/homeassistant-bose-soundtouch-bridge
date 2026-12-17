@@ -22,7 +22,7 @@ from bose_bridge.helpers import (
 )
 from bose_bridge.metadata import lookup_station
 from bose_bridge.mqtt import MqttPublisher, fetch_mqtt_creds, publish_discovery
-from bose_bridge.preset_sync import sync_presets
+from bose_bridge.preset_sync import check_empty_presets, sync_presets
 
 
 class SpeakerBridge:
@@ -161,6 +161,9 @@ class SpeakerBridge:
         self.presets = self._get_preset_map()
         if self.config.get("sync_presets_on_startup", True):
             sync_presets(self.host, self.presets)
+        check_empty_presets(
+            self.host, self.presets, fill=bool(self.config.get("fill_empty_presets", False))
+        )
 
         # 3. MQTT Discovery
         availability_topic = f"bose_bridge/{self.device_id}/availability"

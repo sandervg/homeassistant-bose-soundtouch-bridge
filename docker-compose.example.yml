@@ -31,6 +31,11 @@ services:
       # always fire the WebSocket event. Skips slots already in the right state.
       SYNC_PRESETS_ON_STARTUP: "true"
 
+      # Presets left blank above (HA / Music Assistant plays them) only report
+      # a press if the speaker's button holds something. "true" stores a
+      # placeholder on EMPTY buttons only, so they fire the event.
+      FILL_EMPTY_PRESETS: "false"
+
       # MQTT — optional. If set, the bridge publishes HA discovery configs and
       # six `button.bose_<id>_preset_N` entities auto-appear in Home Assistant.
       # Leave MQTT_HOST blank to skip MQTT entirely.
