@@ -4,13 +4,16 @@ agent: builder
 session: side session started by local_6bd6e6cf-ac11-43b5-a11c-7fb26f6a1b48 (Town)
 account: sandervangampelaere@gmail.com
 repo: homeassistant-bose-soundtouch-bridge
-commits: [243a07f, 0a2ee8c, 953368e]
-tags: []
-status: partial
+commits: [243a07f, 0a2ee8c, 953368e, 2629b02, 2f358c3]
+tags: [v1.8.6]
+status: done
 links:
   - https://github.com/sandervg/homeassistant-bose-soundtouch-bridge/issues/10
   - https://github.com/sandervg/homeassistant-bose-soundtouch-bridge/issues/6
   - https://github.com/sandervg/homeassistant-bose-soundtouch-bridge/issues/4
+  - https://github.com/sandervg/homeassistant-bose-soundtouch-bridge/releases/tag/v1.8.6
+  - https://github.com/sandervg/homeassistant-bose-soundtouch-bridge/issues/6#issuecomment-7817535222
+  - https://github.com/sandervg/homeassistant-bose-soundtouch-bridge/issues/4#issuecomment-7817535695
 ---
 
 # Worked through the three open issues: #10 fixed and closed, #6 and #4 improved, still open
@@ -46,12 +49,15 @@ locally, merge when the checks pass, close only what is verified, leave Paul's H
   offset), that a placeholder preset fires `nowSelectionUpdated`, that an ST-10's UUID uses another MAC.
 - No GitHub Actions used.
 
+## Release (later the same evening, Sander's OK via the Mayor: "release 1.8.6, post the #6 comment, ask on #4")
+- Released 1.8.6: config.yaml bump + CHANGELOG heading (2f358c3), annotated tag v1.8.6 (tag object 2648f2a),
+  `push --follow-tags`, GitHub release created. Actions confirmed off before; no new workflow run after.
+  The update will show on Paul's HA (auto-update would install it).
+- Posted the #6 comment (draft as written) and a #4 comment asking the reporter to test 1.8.6. Both stay open.
+
 ## Next
-- [ ] Sander: release 1.8.6 (bump `bose_bridge/config.yaml`, CHANGELOG heading, tag `v1.8.6`, gh release)?
-      It will reach Paul's HA as an update.
-- [ ] Sander: post a comment on #6 asking reporters to try `fill_empty_presets` (draft in the Mayor message).
-- [ ] Sander: #4 has had no reply since 20 Jun; close as fixed or ask the reporter to test 1.8.6.
-- [ ] Remote branches fix/6-…, fix/4-… are pre-rebase copies (content is on main); delete after OK.
+- [ ] Wait for reporter replies on #6 and #4; close each once someone confirms it works.
+- [ ] Remote branches fix/6-…, fix/4-… are pre-rebase copies (content is on main); delete after Sander's OK.
 - [ ] Small bug seen, not fixed: in `main()` HA discovery is published before `run()` loads the preset
       map, so button names never show the station label.
 
