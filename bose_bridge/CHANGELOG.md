@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (next: 1.8.6)
+## 1.8.6
 
 - **Last Preset Time sensor works again (#10).** The timestamp was sent
   without a timezone, which Home Assistant rejects for a `timestamp`
