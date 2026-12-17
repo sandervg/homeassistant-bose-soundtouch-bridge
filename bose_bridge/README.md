@@ -35,6 +35,21 @@ silently drops a TLS URI and playback fails with `402 No URI supplied`.
 Always use the plain `http://` variant of a station's stream. Most
 broadcasters publish an HTTP endpoint alongside the HTTPS one.
 
+#### Preset buttons that do nothing (empty slots)
+
+A SoundTouch only reports a preset press when that button holds something.
+Press an **empty** preset button and the firmware sends no event at all, so
+neither the bridge nor a Home Assistant / Music Assistant automation can
+react; the add-on log then shows no `physical preset button N detected`.
+
+- Buttons with a `preset_N_url` are filled by the bridge on startup
+  (`sync_presets_on_startup`).
+- For buttons you leave blank (HA or Music Assistant plays), the log warns at
+  startup which ones are empty on the speaker. Turn on `fill_empty_presets`
+  (env `FILL_EMPTY_PRESETS=true`) and the bridge stores a placeholder on
+  those buttons only, so they report the press to HA. Buttons that already
+  hold something (a stream, Spotify, …) are never overwritten.
+
 #### MQTT broker (optional)
 
 MQTT enables the Home Assistant button entities and status sensors.

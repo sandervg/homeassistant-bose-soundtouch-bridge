@@ -51,7 +51,7 @@ The image is published as `ghcr.io/sandervg/bose-soundtouch-bridge:latest`
 
 Config is via environment variables — same options as the add-on, in
 UPPER_SNAKE form: `BOSE_HOST`, `PRESET_1_URL` … `PRESET_6_URL`,
-`SYNC_PRESETS_ON_STARTUP`, `MQTT_HOST`, `MQTT_PORT`, `MQTT_USERNAME`,
+`SYNC_PRESETS_ON_STARTUP`, `FILL_EMPTY_PRESETS`, `MQTT_HOST`, `MQTT_PORT`, `MQTT_USERNAME`,
 `MQTT_PASSWORD`.
 
 Multi-speaker in standalone mode is available via `SPEAKERS_JSON` (a JSON

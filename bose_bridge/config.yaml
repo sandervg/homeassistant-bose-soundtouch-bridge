@@ -17,6 +17,7 @@ options:
 schema:
   bose_host: str?
   sync_presets_on_startup: bool?
+  fill_empty_presets: bool?
   mqtt_host: str?
   mqtt_port: int?
   mqtt_username: str?
@@ -43,6 +44,7 @@ schema:
     - host: str
       name: str?
       sync_presets_on_startup: bool?
+      fill_empty_presets: bool?
       preset_1_url: str?
       preset_1_name: str?
       preset_1_favicon: str?

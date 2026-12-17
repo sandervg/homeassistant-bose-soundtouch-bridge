@@ -28,6 +28,7 @@ def load_options() -> dict[str, Any]:
     cfg: dict[str, Any] = {
         "bose_host": os.environ.get("BOSE_HOST", "").strip(),
         "sync_presets_on_startup": _env_bool("SYNC_PRESETS_ON_STARTUP", "true"),
+        "fill_empty_presets": _env_bool("FILL_EMPTY_PRESETS", "false"),
         "mqtt_host": os.environ.get("MQTT_HOST", "").strip(),
         "mqtt_port": int(os.environ.get("MQTT_PORT", "1883")),
         "mqtt_username": os.environ.get("MQTT_USERNAME", "").strip(),
