@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundTouch presets</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f2ef;--card:#fff;--ink:#1c1c1a;--dim:#6b6a65;--line:#dddbd5;--key:#faf9f7;--accent:#b4450f;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1f1d;--ink:#f1f0ec;--dim:#a3a19a;--line:#35342f;--key:#292826;--accent:#f0824a;--on:#1a0d05}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px}
+.tabs button{white-space:nowrap;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.speaker{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.top{display:flex;align-items:flex-start;gap:12px}
+.top>div{flex:1;min-width:0}
+h1{font-size:1rem;font-weight:600;margin:0;color:var(--dim)}
+.now{font-size:1.45rem;font-weight:650;letter-spacing:-.01em;line-height:1.25;margin:2px 0 0;overflow-wrap:anywhere}
+.round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vol{display:flex;align-items:center;gap:12px;margin:18px 0 20px}
+.vol input{flex:1;accent-color:var(--accent);height:28px;min-width:0}
+.vol output{width:2.2em;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{position:relative;background:var(--key);border:1px solid var(--line);border-radius:16px;min-height:136px}
+.key.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.play{width:100%;height:100%;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;border-radius:16px;text-align:center}
+.num{position:absolute;left:12px;top:9px;font-weight:650;color:var(--dim);font-size:.9rem;pointer-events:none}
+.edit{position:absolute;right:2px;top:2px;width:40px;height:40px;display:grid;place-items:center;color:var(--dim)}
+.edit svg{width:16px;height:16px}
+.logo{width:54px;height:54px;border-radius:12px;display:grid;place-items:center;background:var(--line);font-weight:650;font-size:1.3rem;overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.empty .logo{background:none;border:1.5px dashed var(--line);color:var(--dim)}
+.name{font-size:.9rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.empty .name{color:var(--dim)}
+.row2{margin-top:20px}
+.row2 summary{cursor:pointer;font-weight:600;padding:8px 0}
+.row2 p,.hint{color:var(--dim);margin:2px 0 14px;font-size:.92rem;max-width:60ch}
+.blank{text-align:center;padding:56px 20px}
+.blank h1{font-size:1.3rem;color:var(--ink)}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(560px,100vw);max-width:100vw;border-radius:22px;height:min(640px,88vh);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 16px 8px 20px}
+.dh h2{font-size:1.15rem;margin:0;flex:1}
+.find{display:flex;gap:8px;padding:6px 20px 12px}
+.find input,.url input,.find select{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 13px;min-width:0}
+.find input,.url input{flex:1}
+.find select{width:112px}
+.list{overflow-y:auto;flex:1;padding:0 20px;min-height:150px}
+.st{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.st .logo{width:42px;height:42px;font-size:1rem;border-radius:10px}
+.st .info{flex:1;min-width:0}
+.st b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st small{color:var(--dim)}
+.btn{border-radius:99px;padding:10px 16px;background:var(--accent);color:var(--on);font-weight:600;flex:none}
+.btn.plain{background:none;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.foot{border-top:1px solid var(--line);padding:12px 20px 18px;display:grid;gap:10px}
+.url{display:flex;gap:8px}
+.foot label{display:flex;gap:9px;align-items:center}
+.foot label input{width:18px;height:18px;accent-color:var(--accent)}
+.link{color:var(--dim);text-decoration:underline;justify-self:start;padding:4px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;width:max-content;max-width:calc(100vw - 32px);border:0;margin:0;inset-block-start:auto}
+@media(max-width:480px){.play{padding-top:36px}.play .logo{width:46px;height:46px}.speaker{padding:16px 12px}.keys{gap:8px}.key{min-height:128px}.find,.list,.foot{padding-inline:14px}}
+</style>
+</head>
+<body>
+<main id="app"><p class="hint">Looking for your speakers…</p></main>
+
+<dialog id="picker" aria-labelledby="ptitle">
+  <div class="dh"><h2 id="ptitle"></h2><button class="round" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <form class="find" id="find"><input id="q" type="search" placeholder="Station name" aria-label="Station name" autocomplete="off"><select id="country" aria-label="Country"></select></form>
+  <div class="list" id="list" aria-live="polite"></div>
+  <div class="foot">
+    <form class="url" id="custom"><input id="curl" type="url" placeholder="Or paste a stream address" aria-label="Stream address" required><button class="btn plain">Use</button></form>
+    <label id="alllabel"><input type="checkbox" id="all"> Put it on this button on all speakers</label>
+    <button class="link" id="reset" type="button">Back to the station from the configuration</button>
+  </div>
+</dialog>
+<div id="toast" popover="manual" role="status"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id), app=$("app");
+let state=null, current=localStorage.getItem("speaker"), slot=0, dragging=false, row2=false, lastDrawn="", searchNo=0;
+
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e}
+function icon(d){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);s.append(p);return s}
+const POWER="M12 3v9M6.3 7a8 8 0 1 0 11.4 0", PENCIL="M4 20l1-4L16 5l3 3L8 19z", SOUND="M4 10v4h4l5 4V6L8 10zM17 9a4 4 0 0 1 0 6", MUTED="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4";
+function logo(name,src){
+  const box=el("span",{className:"logo",ariaHidden:"true"}), letter=(name||"?").trim().charAt(0).toUpperCase();
+  if(/^https?:/.test(src||"")){const i=el("img",{src,alt:"",loading:"lazy",referrerPolicy:"no-referrer"});i.onerror=()=>box.replaceChildren(letter);box.append(i)}else box.append(letter);
+  return box}
+let toastTimer;
+function toast(msg){const t=$("toast");t.textContent=msg;if(t.matches(":popover-open"))t.hidePopover();t.showPopover();clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidePopover(),5000)}
+
+async function api(path,body){
+  let r;
+  try{r=await fetch("api/"+path,body?{method:"POST",headers:{"Content-Type":"application/json","X-Bose-Bridge":"1"},body:JSON.stringify(body)}:{})}
+  catch{throw new Error("The bridge does not answer. Is it running?")}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||"The bridge does not answer. Is it running?");
+  return d}
+async function act(button,path,body,done){
+  if(button)button.disabled=true;
+  try{await api(path,{speaker:current,...body});if(done)done()}catch(e){toast(e.message)}
+  finally{if(button)button.disabled=false}
+  await refresh()}
+
+const speaker=()=>state.speakers.find(s=>s.id===current);
+async function refresh(){
+  try{state=await api("state")}catch(e){if(!state)app.replaceChildren(el("p",{className:"hint",textContent:e.message}));return}
+  const ready=state.speakers.filter(s=>s.id);
+  if(!ready.some(s=>s.id===current))current=ready[0]?.id||null;
+  draw(ready)}
+
+function key(s,n){
+  const p=s.presets[n], label=n>10?`${n-10} twice`:String(n), name=p?.name||(p?`Preset ${n%10}`:"Choose a station");
+  const active=p&&s.online&&s.now.playing&&p.name&&s.now.title===p.name;
+  const play=el("button",{className:"play",onclick:e=>p?act(e.currentTarget,"play",{slot:n},()=>toast(`Playing ${name}`)):openPicker(n)},logo(p?name:"+",p?.favicon),el("span",{className:"name",textContent:name}));
+  play.setAttribute("aria-label",p?`Play ${name} (button ${label})`:`Choose a station for button ${label}`);
+  const edit=p?el("button",{className:"edit",onclick:()=>openPicker(n)},icon(PENCIL)):null;
+  if(edit)edit.setAttribute("aria-label",`Change the station on button ${label}`);
+  return el("div",{className:"key"+(p?"":" empty")+(active?" active":"")},play,el("span",{className:"num",textContent:n>10?`${n-10}·${n-10}`:n}),edit)}
+
+function draw(ready){
+  const sig=JSON.stringify([state,current]);
+  if(sig===lastDrawn||dragging)return;
+  lastDrawn=sig;
+  const focus=document.activeElement?.getAttribute?.("aria-label");
+  if(!ready.length){
+    const hosts=state.speakers.map(s=>s.host).join(", ");
+    app.replaceChildren(el("div",{className:"blank"},el("h1",{textContent:"No speaker found yet"}),el("p",{className:"hint",style:"margin:8px auto",textContent:hosts?`Waiting for ${hosts}. Switch the speaker on; it appears here by itself.`:"Switch the speaker on and check that it is on the same network. It appears here by itself, or set its address as bose_host in the configuration."})));
+    return}
+  const s=speaker(), kids=[];
+  if(ready.length>1){
+    const tabs=el("div",{className:"tabs",role:"tablist"});
+    for(const x of ready){const b=el("button",{textContent:x.name,role:"tab",onclick:()=>{current=x.id;localStorage.setItem("speaker",x.id);draw(ready)}});b.setAttribute("aria-selected",x.id===current);tabs.append(b)}
+    kids.push(tabs)}
+  const now=!s.online?"Not reachable":s.now.standby?"Off":s.now.title||({AUX:"AUX",BLUETOOTH:"Bluetooth",AIRPLAY:"AirPlay",SPOTIFY:"Spotify"}[s.now.source]||"Nothing playing");
+  const power=el("button",{className:"round",disabled:!s.online,onclick:e=>act(e.currentTarget,"key",{key:"POWER"})},icon(POWER));
+  power.setAttribute("aria-label",s.now?.standby?"Switch on":"Switch off");
+  const top=el("div",{className:"top"},el("div",{},el("h1",{textContent:s.name}),el("p",{className:"now",textContent:now}),s.now?.artist?el("p",{className:"hint",style:"margin:2px 0 0",textContent:s.now.artist}):null),power);
+  const out=el("output",{textContent:s.volume??""}), range=el("input",{type:"range",min:0,max:100,value:s.volume??0,disabled:!s.online});
+  range.setAttribute("aria-label","Volume");
+  range.oninput=()=>{dragging=true;out.textContent=range.value};
+  range.onchange=()=>{dragging=false;act(null,"volume",{value:Number(range.value)})};
+  const mute=el("button",{className:"round",disabled:!s.online,onclick:e=>act(e.currentTarget,"key",{key:"MUTE"})},icon(s.muted?MUTED:SOUND));
+  mute.setAttribute("aria-label",s.muted?"Sound on":"Mute");
+  const keys=el("div",{className:"keys"}), more=el("div",{className:"keys"});
+  for(let n=1;n<=6;n++){keys.append(key(s,n));more.append(key(s,n+10))}
+  const second=el("details",{className:"row2",open:row2},el("summary",{textContent:"Six more: press a button twice"}),el("p",{textContent:"Press a button on the speaker twice within about a second to play these."}),more);
+  second.ontoggle=()=>{row2=second.open};
+  kids.push(el("section",{className:"speaker"},top,el("div",{className:"vol"},mute,range,out),keys,second));
+  const x=app.querySelector(".tabs")?.scrollLeft;
+  app.replaceChildren(...kids);
+  if(x)app.querySelector(".tabs").scrollLeft=x;
+  if(focus)[...app.querySelectorAll("[aria-label]")].find(e=>e.getAttribute("aria-label")===focus)?.focus()}
+
+function openPicker(n){
+  slot=n;const s=speaker(),p=s.presets[n];
+  $("ptitle").textContent=n>10?`Station for button ${n-10}, pressed twice`:`Station for button ${n}`;
+  $("alllabel").hidden=state.speakers.filter(x=>x.id).length<2;$("all").checked=false;
+  $("reset").hidden=p?.origin!=="page";$("reset").textContent=n>10?"Remove this station":"Back to the station from the configuration";
+  $("curl").value=p?.url||"";$("picker").showModal();$("q").focus();search()}
+async function search(){
+  const no=++searchNo,list=$("list"),q=new URLSearchParams({q:$("q").value,country:$("country").value});
+  list.replaceChildren(el("p",{className:"hint",textContent:"Searching…"}));
+  try{const d=await api("search?"+q);if(no!==searchNo)return;
+    list.replaceChildren(...(d.stations.length?d.stations.map(row):[el("p",{className:"hint",textContent:"No station found. Try fewer letters, another country, or paste the stream address below."})]));list.scrollTop=0}
+  catch(e){if(no===searchNo)list.replaceChildren(el("p",{className:"hint",textContent:e.message+". You can still paste a stream address below."}))}}
+function row(st){
+  const listen=el("button",{className:"btn plain",textContent:"Listen",onclick:e=>act(e.currentTarget,"try",st,()=>toast(`Playing ${st.name} on the speaker`))});
+  listen.setAttribute("aria-label",`Listen to ${st.name} on the speaker`);
+  const use=el("button",{className:"btn",textContent:"Use",onclick:e=>assign(e.currentTarget,st)});use.setAttribute("aria-label",`Put ${st.name} on the button`);
+  return el("div",{className:"st"},logo(st.name,st.favicon),el("span",{className:"info"},el("b",{textContent:st.name}),el("small",{textContent:[st.country,st.codec,st.bitrate?st.bitrate+" kbps":""].filter(Boolean).join(" · ")})),listen,use)}
+function assign(button,st){
+  act(button,"assign",{slot,url:st.url,name:st.name,favicon:st.favicon,all:$("all").checked},()=>{$("picker").close();toast(`${st.name||"Station"} is on button ${slot>10?slot-10+", pressed twice":slot}`)})}
+
+let typing;
+$("q").oninput=()=>{clearTimeout(typing);typing=setTimeout(search,350)};
+$("country").onchange=()=>{localStorage.setItem("country",$("country").value);search()};
+$("find").onsubmit=e=>{e.preventDefault();clearTimeout(typing);search()};
+$("custom").onsubmit=e=>{e.preventDefault();let name="";try{name=new URL($("curl").value).hostname}catch{}
+  const old=speaker().presets[slot];assign(e.submitter,old?.url===$("curl").value?old:{url:$("curl").value.trim(),name,favicon:""})};
+$("reset").onclick=e=>act(e.currentTarget,"reset",{slot},()=>$("picker").close());
+$("close").onclick=()=>$("picker").close();
+$("picker").onclick=e=>{if(e.target===$("picker"))$("picker").close()};
+(()=>{const names=new Intl.DisplayNames([navigator.language||"en"],{type:"region"}),codes="AR AT AU BE BR CA CH CL CN CZ DE DK EE ES FI FR GB GR HR HU IE IL IN IS IT JP KR LT LU LV MX NL NO NZ PL PT RO RS SE SI SK TR UA US ZA".split(" ");
+  const sel=$("country");sel.append(el("option",{value:"",textContent:"All"}),...codes.map(c=>[names.of(c),c]).sort((a,b)=>a[0].localeCompare(b[0])).map(([t,value])=>el("option",{value,textContent:t})));
+  const guess=localStorage.getItem("country")??(navigator.language.split("-")[1]||"").toUpperCase();if([...sel.options].some(o=>o.value===guess))sel.value=guess})();
+refresh();setInterval(()=>{if(!document.hidden)refresh()},4000);
+</script>
+</body>
+</html>

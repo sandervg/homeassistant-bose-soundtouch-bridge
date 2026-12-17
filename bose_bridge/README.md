@@ -28,12 +28,34 @@ The bridge can be configured in two ways:
 1. **Home Assistant Add-on**: Via the `Configuration` tab in the HA UI.
 2. **Standalone Docker**: Using environment variables like `BOSE_HOST`, `PRESET_1_URL`, etc.
 
-#### Stream URLs must be plain HTTP
+#### The page
 
-SoundTouch firmware **cannot play `https://` streams** — its UPnP renderer
-silently drops a TLS URI and playback fails with `402 No URI supplied`.
-Always use the plain `http://` variant of a station's stream. Most
-broadcasters publish an HTTP endpoint alongside the HTTPS one.
+**Open Web UI** on the add-on shows your speakers. Press a button to play it,
+the pencil to change its station. Turn on **Show in sidebar** to keep it at hand.
+
+A station picked in the page wins over the configuration for that one button.
+Your configuration itself is never changed. Edit that button in the
+configuration later and the configuration wins again. *Back to the station from
+the configuration* undoes the choice.
+
+#### Second station: press twice
+
+Open **Six more** in the page to put a second station on a button. The first
+press starts the normal station at once, a second press within 1.5 seconds
+switches to the other one. Buttons without a second station work as before.
+Home Assistant gets `preset_1_double` … `preset_6_double` from the Preset
+Pressed event entity.
+
+#### https stations
+
+SoundTouch firmware cannot play `https://`. The bridge fetches those stations
+and passes them to the speaker over your own network, on port 8767. That port
+only opens when one of your stations needs it, and only serves those stations.
+
+- `relay_port`: another port, when 8767 is taken.
+- `relay_https: false`: switch it off.
+
+Not supported: HLS (`.m3u8`) and streams that need a login.
 
 #### Preset buttons that do nothing (empty slots)
 

@@ -94,12 +94,12 @@ def publish_discovery(
     for n in range(1, 7):
         meta = presets.get(n, {})
         url = meta.get("url", "")
-        label = meta.get("name") or f"Preset {n}"
         unique = f"bose_{device_id}_preset_{n}"
         cfg = {
-            "name": f"Preset {n}: {label}" if url else f"Preset {n}",
+            "name": f"Preset {n}: {meta['name']}" if url and meta.get("name") else f"Preset {n}",
             "unique_id": unique,
             "object_id": unique,
+            "default_entity_id": f"button.{unique}".lower(),
             "command_topic": f"{cmd_base}/{n}/command",
             "icon": "mdi:radio",
             "device": device,
@@ -117,6 +117,7 @@ def publish_discovery(
         "name": "WebSocket",
         "unique_id": ws_unique,
         "object_id": ws_unique,
+        "default_entity_id": f"binary_sensor.{ws_unique}".lower(),
         "state_topic": f"{base}/ws",
         "payload_on": "online",
         "payload_off": "offline",
@@ -133,6 +134,7 @@ def publish_discovery(
         "name": "Last Preset",
         "unique_id": last_preset_unique,
         "object_id": last_preset_unique,
+        "default_entity_id": f"sensor.{last_preset_unique}".lower(),
         "state_topic": f"{base}/last_preset",
         "icon": "mdi:gesture-tap-button",
         "device": device,
@@ -147,6 +149,7 @@ def publish_discovery(
         "name": "Last Preset Time",
         "unique_id": last_time_unique,
         "object_id": last_time_unique,
+        "default_entity_id": f"sensor.{last_time_unique}".lower(),
         "state_topic": f"{base}/last_preset_time",
         "device_class": "timestamp",
         "device": device,
@@ -163,8 +166,9 @@ def publish_discovery(
         "name": "Preset Pressed",
         "unique_id": event_unique,
         "object_id": event_unique,
+        "default_entity_id": f"event.{event_unique}".lower(),
         "state_topic": f"{base}/preset_event",
-        "event_types": [f"preset_{n}" for n in range(1, 7)],
+        "event_types": [f"preset_{n}{kind}" for kind in ("", "_double") for n in range(1, 7)],
         "device_class": "button",
         "icon": "mdi:gesture-tap-button",
         "device": device,
@@ -179,6 +183,7 @@ def publish_discovery(
         "name": "Last Error",
         "unique_id": last_error_unique,
         "object_id": last_error_unique,
+        "default_entity_id": f"sensor.{last_error_unique}".lower(),
         "state_topic": f"{base}/last_error",
         "icon": "mdi:alert-circle-outline",
         "device": device,
