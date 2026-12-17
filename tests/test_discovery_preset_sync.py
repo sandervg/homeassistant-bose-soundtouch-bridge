@@ -147,11 +147,49 @@ class TestDiscoveryPresetSync(unittest.TestCase):
 
         with patch("bose_bridge.discovery.upnpclient") as upnp, patch.object(
             discovery, "discover_description_url", return_value="http://10.0.0.5:8200/d.xml"
-        ):
+        ), patch.object(discovery, "_speaker_macs", return_value=[]):
             upnp.Device.side_effect = device_side_effect
             av, rc = discovery.get_upnp_services("10.0.0.5", "ABCDEF")
         self.assertIn("AVTransport", av.service_id)
         self.assertIn("RenderingControl", rc.service_id)
+
+    def test_speaker_macs_parses_info(self):
+        info = (
+            '<info deviceID="AAAAAAAAAAAA"><networkInfo type="SCM">'
+            '<macAddress>AAAAAAAAAAAA</macAddress></networkInfo>'
+            '<networkInfo type="SMSC"><macAddress>bb:bb:bb:bb:bb:01</macAddress>'
+            '</networkInfo></info>'
+        )
+        with patch("bose_bridge.discovery.urllib.request.urlopen",
+                   return_value=DummyResponse(info.encode())):
+            self.assertEqual(discovery._speaker_macs("h"), ["AAAAAAAAAAAA", "BBBBBBBBBB01"])
+
+    def test_get_upnp_services_tries_other_mac_before_ssdp(self):
+        class Svc:
+            def __init__(self, sid):
+                self.service_id = sid
+
+        class Dev:
+            services = [Svc("urn:...:AVTransport"), Svc("urn:...:RenderingControl")]
+
+        tried = []
+
+        def device_side_effect(url):
+            tried.append(url)
+            if url.endswith("FEED-BBBBBBBBBB01.xml"):
+                return Dev()
+            raise Exception("404 Not Found")
+
+        with patch("bose_bridge.discovery.upnpclient") as upnp, patch.object(
+            discovery, "_speaker_macs", return_value=["AAAAAAAAAAAA", "BBBBBBBBBB01"]
+        ), patch.object(
+            discovery, "discover_description_url", side_effect=AssertionError("no SSDP needed")
+        ):
+            upnp.Device.side_effect = device_side_effect
+            av, _ = discovery.get_upnp_services("10.0.0.5", "AAAAAAAAAAAA")
+        self.assertIn("AVTransport", av.service_id)
+        # deviceID path once, deviceID MAC skipped, then the other MAC.
+        self.assertEqual(len(tried), 2)
 
 
 if __name__ == "__main__":

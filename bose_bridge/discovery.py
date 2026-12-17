@@ -167,18 +167,56 @@ def discover_description_url(host: str, timeout: float = 3.0) -> str | None:
     return candidates[0] if candidates else None
 
 
+def _speaker_macs(host: str) -> list[str]:
+    """MAC addresses the speaker lists in /info (Wi-Fi, Ethernet), upper-case,
+    without separators. Empty list when /info cannot be read."""
+    try:
+        with urllib.request.urlopen(f"http://{host}:8090/info", timeout=5) as r:
+            info = r.read().decode(errors="ignore")
+    except Exception:
+        return []
+    macs: list[str] = []
+    for raw in re.findall(r"<macAddress>\s*([0-9A-Fa-f:\-]+)\s*</macAddress>", info):
+        mac = re.sub(r"[^0-9A-Fa-f]", "", raw).upper()
+        if len(mac) == 12 and mac not in macs:
+            macs.append(mac)
+    return macs
+
+
+def _description_url(host: str, ident: str) -> str:
+    return f"http://{host}:8091/XD/BO5EBO5E-F00D-F00D-FEED-{ident}.xml"
+
+
 def get_upnp_services(host: str, device_id: str):
-    """Return (av_transport, rendering_control) for the given speaker."""
+    """Return (av_transport, rendering_control) for the given speaker.
+
+    Order: the conventional description path with the deviceID; the same path
+    with each other MAC address from /info (works without multicast, e.g. in
+    Docker without host networking); then SSDP discovery (#4).
+    """
     if upnpclient is None:
         raise ImportError("upnpclient is required for UPnP service discovery")
-    desc_url = f"http://{host}:8091/XD/BO5EBO5E-F00D-F00D-FEED-{device_id}.xml"
+    desc_url = _description_url(host, device_id)
     print(f"[upnp] description: {desc_url}")
+    d = None
     try:
         d = upnpclient.Device(desc_url)
     except Exception as e:
+        print(f"[upnp] default description URL failed ({e}); trying the speaker's MAC addresses")
+        for mac in _speaker_macs(host):
+            if mac == device_id.upper():
+                continue
+            alt = _description_url(host, mac)
+            try:
+                d = upnpclient.Device(alt)
+                print(f"[upnp] found description at {alt}")
+                break
+            except Exception:
+                continue
+    if d is None:
         # Some models (e.g. SoundTouch 10) don't serve the description at the
         # conventional path — fall back to locating it over SSDP.
-        print(f"[upnp] default description URL failed ({e}); trying SSDP discovery")
+        print("[upnp] trying SSDP discovery")
         found = discover_description_url(host)
         if not found:
             raise BoseError(
