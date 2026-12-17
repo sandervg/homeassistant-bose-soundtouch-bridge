@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased (next: 1.8.6)
+
+- **Last Preset Time sensor works again (#10).** The timestamp was sent
+  without a timezone, which Home Assistant rejects for a `timestamp`
+  sensor, so it stayed `unknown`. It now carries the UTC offset.
+- **New "Preset Pressed" event entity (#10).** `event.bose_<id>_preset_pressed`
+  with event types `preset_1` … `preset_6`: fires on every press and keeps
+  the last one, unlike the Last Preset sensor that resets after 1 s.
+- **Empty preset buttons are reported (#6).** The firmware sends nothing
+  when an empty preset button is pressed, so blank-URL presets (Music
+  Assistant setups) could silently do nothing. The log now names the empty
+  buttons at startup; the new opt-in `fill_empty_presets` option stores a
+  placeholder on empty buttons only so they report presses to HA.
+- **One more way to find the UPnP description (#4).** Before SSDP, the
+  bridge tries the conventional path with the speaker's other MAC addresses
+  from `/info`, which also works without multicast/host networking.
+
 ## 1.8.5
 
 - **Configurable MQTT broker for the add-on (#9).** New optional
