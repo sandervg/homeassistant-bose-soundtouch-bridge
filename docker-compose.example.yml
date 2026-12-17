@@ -15,11 +15,16 @@ services:
     container_name: bose-soundtouch-bridge
     network_mode: host
     restart: unless-stopped
+    volumes:
+      - ./data:/data          # keeps the stations you pick in the page
     environment:
+      # The page: http://<this machine>:8766. It has no login. "" = off.
+      WEB_PORT: "8766"
+
       # Speaker — leave blank to auto-discover via SSDP, or set an IP.
       BOSE_HOST: ""
 
-      # Preset URLs (icecast / direct MP3 / AAC). Leave a slot blank to skip it.
+      # Optional: stations (direct MP3 / AAC). You can also pick them in the page.
       PRESET_1_URL: "http://icecast.vrtcdn.be/radio1-high.mp3"
       PRESET_2_URL: "http://icecast.vrtcdn.be/ra2ovl-high.mp3"
       PRESET_3_URL: "http://icecast.vrtcdn.be/radio1_classics-high.mp3"

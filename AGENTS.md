@@ -15,7 +15,11 @@ Home Assistant add-on that revives physical preset buttons on Bose SoundTouch sp
 - `bose_bridge/mqtt.py` — MQTT publisher + HA discovery configs
 - `bose_bridge/metadata.py` — station name/favicon lookup via radio-browser.info
 - `bose_bridge/constants.py` — centralized constants and custom exceptions (`BoseError`, `BoseConnectionError`, `NoURLAvailable`)
-- `bose_bridge/config.yaml` — HA add-on configuration schema (v1.8.2)
+- `bose_bridge/web.py` + `page/index.html` — the page and its JSON API (HA ingress; standalone only with `WEB_PORT`)
+- `bose_bridge/store.py` — stations picked in the page (`/data/ui_presets.json`), merged over the configuration
+- `bose_bridge/relay.py` — https → http relay for the speaker, port 8767, serves registered stations only
+- `bose_bridge/stations.py` — station search and stream check; `speaker_api.py` — now playing, volume, keys
+- `bose_bridge/config.yaml` — HA add-on configuration schema
 - `run.sh` — Supervisor container entrypoint (executes `/bridge.py`)
 - `Dockerfile` — Supervisor deployment (uses `ghcr.io/home-assistant/${BUILD_ARCH}-base:latest`)
 - `Dockerfile.standalone` — standalone Docker (published to GHCR)
@@ -39,7 +43,7 @@ No integration test suite — tests are pure unit tests with no speaker hardware
 
 ## Dependencies (declared only in Dockerfiles)
 
-- `upnpclient==1.0.3`
+- `upnpclient==2.0.3`
 - `websocket-client==1.9.0`
 - `paho-mqtt==2.1.0`
 - System: `python3`, `py3-pip`, `py3-lxml` (Supervisor); `python:3.12-alpine` with `libxml2`, `libxslt` (standalone)
@@ -47,7 +51,7 @@ No integration test suite — tests are pure unit tests with no speaker hardware
 No `requirements.txt`, `pyproject.toml`, or lockfile. Install locally:
 
 ```powershell
-pip install upnpclient==1.0.3 websocket-client==1.9.0 paho-mqtt==2.1.0 py3-lxml
+pip install upnpclient==2.0.3 websocket-client==1.9.0 paho-mqtt==2.1.0 py3-lxml
 ```
 
 ## Running locally
@@ -72,11 +76,13 @@ python bose_bridge/bridge.py
 
 ## CI
 
-`.github/workflows/docker.yml` — on tag `v*` or `workflow_dispatch`, builds & pushes standalone image to `ghcr.io/<owner>/bose-soundtouch-bridge` (multi-arch amd64 + arm64).
+`.github/workflows/docker.yml` — on tag `v*` or `workflow_dispatch`, used to build & push the standalone image (GitHub Actions are off: build and push it by hand with `docker buildx`) to `ghcr.io/<owner>/bose-soundtouch-bridge` (multi-arch amd64 + arm64).
 
 ## Important constraints
 
-- **SoundTouch firmware requires plain HTTP URLs** — HTTPS will fail silently. All stream URLs must use `http://`.
+- **SoundTouch firmware requires plain HTTP URLs** — https goes through `relay.py`. http stations are handed over exactly as configured unless they were seen redirecting to https.
+- **Never break a 1.x configuration**: options are only added (`tests/test_v2.py` guards the list), entity `unique_id`s never change.
+- **A version bump on `main` is a release**: Home Assistant offers it at once, and part of the users update automatically.
 - **Host networking is required** in Docker (`network_mode: host`) for SSDP multicast and UPnP.
 - **Generic Preset Triggers**: Button events are always reported to HA via MQTT (`last_preset`), even if no URL is configured for that preset. This allows external handling via Music Assistant or other HA automations.
 - **Preset State Reset**: `last_preset` state is reset to an empty string 1s after each update to ensure consecutive presses of the same button trigger HA automations correctly.

@@ -9,6 +9,14 @@ def _env_bool(name: str, default: str = "true") -> bool:
     return os.environ.get(name, default).strip().lower() in ("1", "true", "yes", "on")
 
 
+def _env_port(name: str) -> int | None:
+    raw = os.environ.get(name, "").strip()
+    if raw and not (raw.isdigit() and 0 < int(raw) < 65536):
+        print(f"[cfg] {name} is not a port number — ignoring")
+        return None
+    return int(raw) if raw else None
+
+
 def get_version() -> str:
     """Read version from config.yaml in the same directory."""
     try:
@@ -29,6 +37,8 @@ def load_options() -> dict[str, Any]:
         "bose_host": os.environ.get("BOSE_HOST", "").strip(),
         "sync_presets_on_startup": _env_bool("SYNC_PRESETS_ON_STARTUP", "true"),
         "fill_empty_presets": _env_bool("FILL_EMPTY_PRESETS", "false"),
+        "relay_https": _env_bool("RELAY_HTTPS", "true"),
+        "relay_port": _env_port("RELAY_PORT"),
         "mqtt_host": os.environ.get("MQTT_HOST", "").strip(),
         "mqtt_port": int(os.environ.get("MQTT_PORT", "1883")),
         "mqtt_username": os.environ.get("MQTT_USERNAME", "").strip(),

@@ -123,7 +123,7 @@ def _infer_mime_type(url: str) -> str:
     # Fallback to default
     return "audio/mpeg"
 
-def build_didl(url: str, meta: dict) -> str:
+def build_didl(url: str, meta: dict, play_url: str | None = None) -> str:
     """Build DIDL-Lite XML for UPnP SetAVTransportURI."""
     title = meta.get("name") or "SoundTouch Stream"
     icon = meta.get("favicon") or ""
@@ -143,7 +143,7 @@ def build_didl(url: str, meta: dict) -> str:
         f'<dc:title>{esc(title)}</dc:title>'
         '<upnp:class>object.item.audioItem.audioBroadcast</upnp:class>'
         f'<upnp:albumArtURI>{esc(icon)}</upnp:albumArtURI>'
-        f'<res protocolInfo="{protocol_info}">{esc(url)}</res>'
+        f'<res protocolInfo="{protocol_info}">{esc(play_url or url)}</res>'
         '</item>'
         '</DIDL-Lite>'
     )

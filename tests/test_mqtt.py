@@ -129,7 +129,8 @@ class TestMqtt(unittest.TestCase):
         cfgs = {c.args[0]: json.loads(c.args[1]) for c in client.publish.call_args_list}
         ev = cfgs["homeassistant/event/bose_dev1_preset_pressed/config"]
         self.assertEqual(ev["state_topic"], "bose_bridge/dev1/preset_event")
-        self.assertEqual(ev["event_types"], [f"preset_{n}" for n in range(1, 7)])
+        self.assertEqual(ev["event_types"][:6], [f"preset_{n}" for n in range(1, 7)])
+        self.assertIn("preset_6_double", ev["event_types"])
         ts = cfgs["homeassistant/sensor/bose_dev1_last_preset_time/config"]
         self.assertEqual(ts["device_class"], "timestamp")
 

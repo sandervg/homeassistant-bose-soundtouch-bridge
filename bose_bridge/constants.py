@@ -12,8 +12,7 @@ SUPERVISOR_URL = "http://supervisor"
 # Radio Browser
 RADIO_BROWSER_BASES = [
     "https://de1.api.radio-browser.info",
-    "https://at1.api.radio-browser.info",
-    "https://nl1.api.radio-browser.info",
+    "https://fi1.api.radio-browser.info",
 ]
 
 # SSDP

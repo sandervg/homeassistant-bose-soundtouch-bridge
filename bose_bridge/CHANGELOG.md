@@ -1,5 +1,41 @@
 # Changelog
 
+## 2.0.0
+
+Your configuration, entity IDs and automations keep working. Nothing to do
+after the update.
+
+**New**
+
+- **A page in Home Assistant** (Open Web UI): search stations with logos, put
+  them on the buttons of one or all speakers, play, volume, mute, power.
+- **https stations play.** The bridge passes them on as plain http, so
+  "402 No URI supplied" is gone for them. New options `relay_https` (on) and
+  `relay_port` (8767).
+- **A second station per button:** press it twice. The Preset Pressed event
+  entity gets `preset_1_double` … `preset_6_double`.
+- **No configuration needed to start.** Speakers are found automatically, also
+  when they are switched on later or get a new address.
+
+**Fixed**
+
+- Stations that send only some listeners to https (VRT, for example) sometimes
+  stayed silent. They now go through the relay.
+- A speaker that refuses the "stop" before a new station no longer cancels that
+  station.
+- A speaker that is off when the bridge starts is picked up later; before, it
+  needed a restart of the add-on.
+- After quick presses only the last station plays.
+- Home Assistant entities are also created when MQTT connects late.
+- Station lookup used two servers that no longer exist.
+
+**Good to know**
+
+- Preset buttons in Home Assistant now show the station in their name, as was
+  always intended. Entity IDs do not change.
+- Docker: the page is off until you set `WEB_PORT`. Add a `/data` volume to keep
+  the stations you pick.
+
 ## 1.8.6
 
 - **Last Preset Time sensor works again (#10).** The timestamp was sent
