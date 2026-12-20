@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.1.0
+
+Your configuration keeps working. Nothing to do after the update. The add-on
+now includes ffmpeg, so this update is a larger download.
+
+**New**
+
+- **TuneIn and HLS radio play** (Apple Music Chill and the other Apple Music
+  stations, any `.m3u8` stream). Put a TuneIn link such as
+  `https://opml.radiotime.com/Tune.ashx?id=s345733&formats=hls` on a button. At
+  every play the bridge gets a fresh link from TuneIn, picks the best quality
+  and hands the speaker one plain http AAC stream through the relay. TuneIn
+  stations without HLS play their normal mp3/aac stream.
+- **TuneIn in the station search** of the page, next to radio-browser, marked
+  "TuneIn". When TuneIn does not answer you simply get the other results.
+- **Your own address with name and logo:** under the search, "Custom name and
+  logo" next to the stream address field, for a button or its second station.
+- New option `hls_mode`: `aac` (default, the stream as it is) or `mp3` (MP3
+  320k, only if a speaker does not play the AAC stream).
+
+**Fixed**
+
+- A link copied with `&amp;` in it (TuneIn) still works.
+
 ## 2.0.1
 
 Your configuration keeps working. Nothing to do after the update.

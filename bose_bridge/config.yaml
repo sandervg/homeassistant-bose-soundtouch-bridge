@@ -1,6 +1,6 @@
 name: "Bose SoundTouch Bridge"
 description: "Brings preset buttons back to life on Bose SoundTouch speakers after the Bose cloud retirement (2026). Maps each preset to a stream URL and pushes via local UPnP."
-version: "2.0.1"
+version: "2.1.0"
 slug: "bose_bridge"
 url: "https://github.com/sandervg/homeassistant-bose-soundtouch-bridge"
 init: false
@@ -24,6 +24,7 @@ schema:
   fill_empty_presets: bool?
   relay_https: bool?
   relay_port: port?
+  hls_mode: list(aac|mp3)?
   mqtt_host: str?
   mqtt_port: int?
   mqtt_username: str?

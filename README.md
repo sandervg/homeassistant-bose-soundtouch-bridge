@@ -11,6 +11,9 @@ anything inside the speaker**: no USB stick, no SSH, no firmware, no account.
 - **https stations play too.** The speaker cannot do https itself, so the
   bridge passes the stream on. Also helps with stations that only sometimes
   redirect to https.
+- **TuneIn and HLS stations (Apple Music radio) play too.** Search finds TuneIn
+  stations; `.m3u8` and TuneIn links are turned into a plain stream (2.1).
+- **Any address of your own:** paste a stream URL, with a name and logo if you like.
 - **Twelve stations on six buttons.** Press a button twice for the second one.
 - **All your speakers in one place**, found automatically. Put a station on one
   speaker or on all of them.
@@ -85,7 +88,7 @@ multicast and reach the speaker's UPnP port.
 | SoundTouch app `LOCAL_INTERNET_RADIO` | ❌ broken | ✅ replaced |
 | http MP3/AAC streams | ✅ via local UPnP | ✅ used |
 | https MP3/AAC streams | ❌ | ✅ since 2.0, through the relay |
-| HLS streams (`.m3u8`) | ❌ | ❌ not supported |
+| HLS streams (`.m3u8`), TuneIn / Apple Music radio | ❌ | ✅ since 2.1, through the relay + ffmpeg |
 | Token-protected streams (some commercial radios) | ❌ | ⚠️ needs your own proxy |
 
 ## Contributors

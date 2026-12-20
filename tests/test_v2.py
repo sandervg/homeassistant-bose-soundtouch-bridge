@@ -249,7 +249,9 @@ class TestStations(unittest.TestCase):
         base = f"http://127.0.0.1:{server.server_port}"
         self.assertEqual(stations.resolve(base + "/a.mp3"), base + "/a.mp3")
         self.assertEqual(stations.resolve(base + "/list.m3u"), base + "/a.mp3")
-        for bad in ("/page", "/hls.m3u8", "/gone"):
+        # 2.1.0: HLS plays through the relay (ffmpeg), kept as given
+        self.assertEqual(stations.resolve(base + "/hls.m3u8"), base + "/hls.m3u8")
+        for bad in ("/page", "/gone"):
             with self.assertRaises(stations.StreamError):
                 stations.resolve(base + bad)
         for bad in ("", "file:///etc/passwd", "radio"):

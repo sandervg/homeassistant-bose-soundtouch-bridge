@@ -66,10 +66,12 @@ def redirects_to_https(url: str, tries: int = 1) -> bool:
 
 
 class Relay:
-    def __init__(self, port: int = DEFAULT_RELAY_PORT, enabled: bool = True):
+    def __init__(self, port: int = DEFAULT_RELAY_PORT, enabled: bool = True, hls_mode: str = "aac"):
         self.port = port
         self.enabled = enabled
+        self.hls_mode = hls_mode if hls_mode in ("aac", "mp3") else "aac"
         self._urls: dict[str, str] = {}
+        self._hls: set[str] = set()  # tokens served through ffmpeg
         self._server: ThreadingHTTPServer | None = None
         self._lock = threading.Lock()
 
@@ -79,6 +81,12 @@ class Relay:
 
     def lookup(self, token: str) -> str | None:
         return self._urls.get(token)
+
+    def is_hls(self, token: str) -> bool:
+        return token in self._hls
+
+    def mark_hls(self, token: str):
+        self._hls.add(token)
 
     def start(self) -> bool:
         with self._lock:
@@ -112,12 +120,15 @@ class Relay:
         except OSError:
             return None
 
-    def url_for(self, url: str, speaker_host: str) -> str | None:
-        """Register an https URL; return the http URL the speaker can play."""
+    def url_for(self, url: str, speaker_host: str, hls: bool = False) -> str | None:
+        """Register an https URL (or an HLS station, hls=True); return the
+        http URL the speaker can play."""
         if not self.enabled or not self.start():
             return None
         token = self.token(url)
         self._urls[token] = url
+        if hls:
+            self._hls.add(token)
         return f"http://{local_ip_for(speaker_host)}:{self.port}/relay/{token}"
 
 
@@ -129,9 +140,12 @@ def _handler(relay: Relay):
         def log_message(self, *args):
             pass
 
-        def _target(self) -> str | None:
+        def _token(self) -> str:
             parts = self.path.split("?")[0].strip("/").split("/")
-            url = relay.lookup(parts[1]) if len(parts) == 2 and parts[0] == "relay" else None
+            return parts[1] if len(parts) == 2 and parts[0] == "relay" else ""
+
+        def _target(self) -> str | None:
+            url = relay.lookup(self._token())
             if not url:
                 self.send_error(404)
             return url
@@ -154,8 +168,10 @@ def _handler(relay: Relay):
             if self._note(False):
                 return
             if self._target():
+                from bose_bridge import hls
                 self.send_response(200)
-                self.send_header("Content-Type", "audio/mpeg")
+                self.send_header("Content-Type", hls.mime_for(relay.hls_mode)
+                                 if relay.is_hls(self._token()) else "audio/mpeg")
                 self.end_headers()
 
         def do_GET(self):
@@ -164,20 +180,100 @@ def _handler(relay: Relay):
             url = self._target()
             if not url:
                 return
+            if relay.is_hls(self._token()):
+                self._stream_hls(url)
+                return
             try:
                 upstream = open_upstream(url)
             except Exception as e:
                 print(f"[relay] {url}: {e}")
                 self.send_error(502, "station not reachable")
                 return
+            ctype = upstream.headers.get("Content-Type") or "audio/mpeg"
+            head = b""
+            if "mpegurl" in ctype.lower():
+                # A playlist behind an address that does not say so: HLS goes
+                # through ffmpeg; anything else is passed on as before.
+                from bose_bridge import hls
+                head = upstream.read(65536)
+                if hls.is_hls_playlist(ctype, head):
+                    upstream.close()
+                    relay.mark_hls(self._token())
+                    self._stream_hls(url)
+                    return
             self.send_response(200)
-            self.send_header("Content-Type", upstream.headers.get("Content-Type") or "audio/mpeg")
+            self.send_header("Content-Type", ctype)
             self.send_header("Cache-Control", "no-cache")
             length = upstream.headers.get("Content-Length")
             if length:
                 self.send_header("Content-Length", length)
             self.end_headers()
+            if head:
+                try:
+                    self.wfile.write(head)
+                except OSError:
+                    upstream.close()
+                    return
             self._pump(url, upstream, live=not length)
+
+        def _stream_hls(self, url):
+            """One continuous stream from an HLS station, via ffmpeg. Resolved
+            again at every (re)start: the access key in the links expires."""
+            from bose_bridge import hls
+            if not hls.ffmpeg_available():
+                print("[relay] ffmpeg is missing: HLS stations cannot play")
+                self.send_error(502, "ffmpeg missing")
+                return
+            try:
+                src, is_hls = hls.resolve_source(url)
+                if not is_hls:
+                    # TuneIn gave a plain mp3/aac stream: relay it unchanged.
+                    upstream = open_upstream(src)
+            except Exception as e:
+                print(f"[relay] {url}: {e}")
+                self.send_error(502, "station not reachable")
+                return
+            if not is_hls:
+                self.send_response(200)
+                self.send_header("Content-Type", upstream.headers.get("Content-Type") or "audio/mpeg")
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                self._pump(src, upstream, live=True)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", hls.mime_for(relay.hls_mode))
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            failures = 0
+            while True:
+                proc = hls.start_ffmpeg(src, relay.hls_mode)
+                sent = False
+                try:
+                    while True:
+                        data = proc.stdout.read(CHUNK)
+                        if not data:
+                            break
+                        sent = True
+                        self.wfile.write(data)
+                except OSError:
+                    return  # speaker stopped listening
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+                    try:
+                        proc.wait(timeout=5)
+                    except Exception:
+                        pass
+                # ffmpeg ended (playlist gone, key expired, network): start over.
+                failures = 0 if sent else failures + 1
+                if failures >= MAX_RECONNECTS:
+                    print(f"[relay] {url}: gave up after {MAX_RECONNECTS} restarts")
+                    return
+                time.sleep(min(failures * 0.5, 2))
+                try:
+                    src = hls.resolve_source(url)[0]
+                except Exception as e:
+                    print(f"[relay] restart {failures}: {e}")
 
         def _pump(self, url, upstream, live):
             failures = 0

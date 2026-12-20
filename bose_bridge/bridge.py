@@ -23,6 +23,7 @@ from bose_bridge.helpers import (
 from bose_bridge.metadata import lookup_station
 from bose_bridge.mqtt import MqttPublisher, fetch_mqtt_creds, publish_discovery
 from bose_bridge.preset_sync import _store_preset, check_empty_presets, sync_presets
+from bose_bridge import hls
 from bose_bridge.relay import DEFAULT_RELAY_PORT, Relay, redirects_to_https
 from bose_bridge.store import FIRST_ROW_SLOTS, SECOND_ROW, PresetStore
 
@@ -149,9 +150,31 @@ class SpeakerBridge:
             # the requests), which the speaker cannot follow: relay those. All
             # other http:// stations reach the speaker exactly as configured.
             play_url = url
-            if self.relay and url.lower().startswith("http://") and redirects_to_https(url):
+            mime = None
+            if hls.is_hls(url):
+                # HLS (TuneIn / Apple Music radio, .m3u8): the speaker cannot
+                # read a playlist, so the relay turns it into one http stream.
+                err = None
+                if not self.relay or not self.relay.enabled:
+                    err = (f"{label} is an HLS stream (TuneIn or .m3u8), which only plays through the "
+                           f"relay. Turn on relay_https.")
+                elif not hls.ffmpeg_available():
+                    err = f"{label} is an HLS stream, which needs ffmpeg; it is missing in this install."
+                else:
+                    play_url = self.relay.url_for(url, self.host, hls=True)
+                    mime = hls.mime_for(self.relay.hls_mode)
+                    if not play_url:
+                        err = f"{label} is an HLS stream and the relay could not start."
+                if err:
+                    print(f"[{self.host}] WARNING: {err}")
+                    self._update_ha_status("last_error", err)
+                    return err
+                if hls.is_tunein(url) and not (meta.get("name") and meta.get("favicon")):
+                    found = hls.tunein_meta(url)
+                    meta = {k: meta.get(k) or found.get(k) or "" for k in ("name", "favicon")}
+            elif self.relay and url.lower().startswith("http://") and redirects_to_https(url):
                 play_url = self.relay.url_for(url, self.host) or url
-            if url.lower().startswith("https://"):
+            if url.lower().startswith("https://") and play_url == url:
                 # SoundTouch firmware cannot play TLS streams: it silently drops
                 # an https:// URI and Play() fails with "402 No URI supplied".
                 play_url = self.relay.url_for(url, self.host) if self.relay else None
@@ -169,7 +192,7 @@ class SpeakerBridge:
             if not meta.get("favicon") and self.relay:
                 # No logo anywhere: our own music note, over plain http.
                 meta = {**meta, "favicon": self.relay.note_url(self.host) or ""}
-            didl = build_didl(url, meta, play_url)
+            didl = build_didl(url, meta, play_url, mime)
 
             if not self.av:
                 self.av, self.rc = get_upnp_services(self.host, self.device_id)
@@ -239,7 +262,7 @@ class SpeakerBridge:
 
     def _warm_up(self):
         for entry in list(self.presets.values()):
-            if self.relay and entry["url"].lower().startswith("http://"):
+            if self.relay and entry["url"].lower().startswith("http://") and not hls.is_hls(entry["url"]):
                 redirects_to_https(entry["url"], tries=4)
             if not (entry.get("name") and entry.get("favicon")):
                 lookup_station(entry["url"])
@@ -318,7 +341,8 @@ def main():
     # Speaker Instances
     speaker_instances: dict[str, SpeakerBridge] = {}
     store = PresetStore()
-    relay = Relay(int(cfg.get("relay_port") or DEFAULT_RELAY_PORT), cfg.get("relay_https", True) is not False)
+    relay = Relay(int(cfg.get("relay_port") or DEFAULT_RELAY_PORT), cfg.get("relay_https", True) is not False,
+                  str(cfg.get("hls_mode") or "aac"))
     
     # MQTT Setup
     mqtt_pub = MqttPublisher()

@@ -124,11 +124,11 @@ def _infer_mime_type(url: str) -> str:
     # Fallback to default
     return "audio/mpeg"
 
-def build_didl(url: str, meta: dict, play_url: str | None = None) -> str:
+def build_didl(url: str, meta: dict, play_url: str | None = None, mime: str | None = None) -> str:
     """Build DIDL-Lite XML for UPnP SetAVTransportURI."""
     title = meta.get("name") or "SoundTouch Stream"
     icon = meta.get("favicon") or ""
-    mime = _infer_mime_type(url)
+    mime = mime or _infer_mime_type(url)
     
     protocol_info = f"http-get:*:{mime}:*"
     

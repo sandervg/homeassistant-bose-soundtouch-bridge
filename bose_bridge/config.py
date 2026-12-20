@@ -39,6 +39,7 @@ def load_options() -> dict[str, Any]:
         "fill_empty_presets": _env_bool("FILL_EMPTY_PRESETS", "false"),
         "relay_https": _env_bool("RELAY_HTTPS", "true"),
         "relay_port": _env_port("RELAY_PORT"),
+        "hls_mode": os.environ.get("HLS_MODE", "aac").strip().lower() or "aac",
         "mqtt_host": os.environ.get("MQTT_HOST", "").strip(),
         "mqtt_port": int(os.environ.get("MQTT_PORT", "1883")),
         "mqtt_username": os.environ.get("MQTT_USERNAME", "").strip(),

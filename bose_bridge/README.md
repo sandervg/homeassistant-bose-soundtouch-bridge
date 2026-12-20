@@ -61,7 +61,18 @@ music-note logo), and only serves those stations and that logo.
 - `relay_port`: another port, when 8767 is taken.
 - `relay_https: false`: switch it off.
 
-Not supported: HLS (`.m3u8`) and streams that need a login.
+#### HLS and TuneIn (Apple Music radio)
+
+Since 2.1.0 a TuneIn link (`https://opml.radiotime.com/Tune.ashx?id=s345733&formats=hls`,
+Apple Music Chill) or any `.m3u8` stream plays too. The search in the page also
+finds TuneIn stations (tag "TuneIn"). At every play the bridge asks TuneIn for a
+fresh link, picks the best quality and lets ffmpeg turn it into one plain http
+stream on the relay port: AAC as it is (default) or MP3 320k.
+
+- `hls_mode: mp3`: the MP3 fallback, if a speaker does not play the AAC stream.
+- Needs `relay_https` on (the default).
+
+Not supported: streams that need a login.
 
 #### Preset buttons that do nothing (empty slots)
 

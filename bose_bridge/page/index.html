@@ -65,6 +65,8 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 button:disabled{opacity:.5;cursor:default}
 .foot{border-top:1px solid var(--line);padding:12px 20px 18px;display:grid;gap:10px}
 .url{display:flex;gap:8px}
+.more{margin:6px 0 2px;font-size:.85rem;color:var(--dim)}.more summary{cursor:pointer;width:max-content}.more .url{margin-top:6px}
+.tag{font-size:.72rem;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:1px}
 .foot label{display:flex;gap:9px;align-items:center}
 .foot label input{width:18px;height:18px;accent-color:var(--accent)}
 .link{color:var(--dim);text-decoration:underline;justify-self:start;padding:4px 0}
@@ -80,7 +82,8 @@ button:disabled{opacity:.5;cursor:default}
   <form class="find" id="find"><input id="q" type="search" placeholder="Station name" aria-label="Station name" autocomplete="off"><select id="country" aria-label="Country"></select></form>
   <div class="list" id="list" aria-live="polite"></div>
   <div class="foot">
-    <form class="url" id="custom"><input id="curl" type="url" placeholder="Or paste a stream address" aria-label="Stream address" required><button class="btn plain">Use</button></form>
+    <form class="url" id="custom"><input id="curl" type="url" pattern="https?://.+" placeholder="Or paste a stream address (http, https, .m3u8, TuneIn)" aria-label="Stream address" required><button class="btn plain">Use</button></form>
+    <details class="more"><summary>Custom name and logo</summary><div class="url"><input id="cname" form="custom" placeholder="Name (optional)" aria-label="Station name" maxlength="100"><input id="clogo" form="custom" type="url" pattern="https?://.+" placeholder="Logo address (optional)" aria-label="Logo address"></div></details>
     <label id="alllabel"><input type="checkbox" id="all"> Put it on this button on all speakers</label>
     <button class="link" id="reset" type="button">Back to the station from the configuration</button>
   </div>
@@ -172,7 +175,7 @@ function openPicker(n){
   $("ptitle").textContent=n>10?`Station for button ${n-10}, pressed twice`:`Station for button ${n}`;
   $("alllabel").hidden=state.speakers.filter(x=>x.id).length<2;$("all").checked=false;
   $("reset").hidden=p?.origin!=="page";$("reset").textContent=n>10?"Remove this station":"Back to the station from the configuration";
-  $("curl").value=p?.url||"";$("picker").showModal();$("q").focus();search()}
+  $("curl").value=p?.url||"";$("cname").value="";$("clogo").value="";$("picker").showModal();$("q").focus();search()}
 async function search(){
   const no=++searchNo,list=$("list"),q=new URLSearchParams({q:$("q").value,country:$("country").value});
   list.replaceChildren(el("p",{className:"hint",textContent:"Searching…"}));
@@ -183,7 +186,7 @@ function row(st){
   const listen=el("button",{className:"btn plain",textContent:"Listen",onclick:e=>act(e.currentTarget,"try",st,()=>toast(`Playing ${st.name} on the speaker`))});
   listen.setAttribute("aria-label",`Listen to ${st.name} on the speaker`);
   const use=el("button",{className:"btn",textContent:"Use",onclick:e=>assign(e.currentTarget,st)});use.setAttribute("aria-label",`Put ${st.name} on the button`);
-  return el("div",{className:"st"},logo(st.name,st.favicon),el("span",{className:"info"},el("b",{textContent:st.name}),el("small",{textContent:[st.country,st.codec,st.bitrate?st.bitrate+" kbps":""].filter(Boolean).join(" · ")})),listen,use)}
+  return el("div",{className:"st"},logo(st.name,st.favicon),el("span",{className:"info"},el("b",{textContent:st.name},...(st.source==="tunein"?[el("span",{className:"tag",textContent:"TuneIn"})]:[])),el("small",{textContent:[st.country,st.codec,st.bitrate?st.bitrate+" kbps":""].filter(Boolean).join(" · ")})),listen,use)}
 function assign(button,st){
   act(button,"assign",{slot,url:st.url,name:st.name,favicon:st.favicon,all:$("all").checked},()=>{$("picker").close();toast(`${st.name||"Station"} is on button ${slot>10?slot-10+", pressed twice":slot}`)})}
 
@@ -191,8 +194,9 @@ let typing;
 $("q").oninput=()=>{clearTimeout(typing);typing=setTimeout(search,350)};
 $("country").onchange=()=>{localStorage.setItem("country",$("country").value);search()};
 $("find").onsubmit=e=>{e.preventDefault();clearTimeout(typing);search()};
-$("custom").onsubmit=e=>{e.preventDefault();let name="";try{name=new URL($("curl").value).hostname}catch{}
-  const old=speaker().presets[slot];assign(e.submitter,old?.url===$("curl").value?old:{url:$("curl").value.trim(),name,favicon:""})};
+$("custom").onsubmit=e=>{e.preventDefault();const url=$("curl").value.trim(),cname=$("cname").value.trim(),clogo=$("clogo").value.trim();
+  let name="";try{const h=new URL(url).hostname;if(!/radiotime|tunein/.test(h))name=h}catch{}
+  const old=speaker().presets[slot];assign(e.submitter,old?.url===url&&!cname&&!clogo?old:{url,name:cname||name,favicon:clogo})};
 $("reset").onclick=e=>act(e.currentTarget,"reset",{slot},()=>$("picker").close());
 $("close").onclick=()=>$("picker").close();
 $("picker").onclick=e=>{if(e.target===$("picker"))$("picker").close()};

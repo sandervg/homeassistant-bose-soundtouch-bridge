@@ -6,7 +6,7 @@ FROM ghcr.io/home-assistant/${BUILD_ARCH}-base:latest
 # pinned lxml<5, forcing pip to compile lxml 4.9.4 from source — which fails
 # on the HA base image (Python 3.14, lxml 6.x, no C toolchain). Using the
 # system lxml means no compile, no build tools, and a fast build on ARM too.
-RUN apk add --no-cache python3 py3-pip py3-lxml \
+RUN apk add --no-cache python3 py3-pip py3-lxml ffmpeg \
  && pip3 install --no-cache-dir --break-system-packages \
         upnpclient==2.0.3 \
         websocket-client==1.9.0 \

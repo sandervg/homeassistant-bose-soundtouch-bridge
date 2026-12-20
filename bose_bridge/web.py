@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
-from bose_bridge import speaker_api, stations
+from bose_bridge import hls, speaker_api, stations
 from bose_bridge.config import get_version
 from bose_bridge.constants import SUPERVISOR_TOKEN, SUPERVISOR_URL
 from bose_bridge.metadata import known_station
@@ -82,14 +82,22 @@ class Api:
             return {"version": get_version(), "speakers": list(pool.map(self._describe, speakers))}
 
     def search(self, query: dict) -> dict:
-        try:
-            name = query.get("q", "").strip()
-            found = stations.search(name, query.get("country", ""))
-            if name and not found and query.get("country"):
-                found = stations.search(name)  # not in this country: look everywhere
-            return {"stations": found}
-        except ConnectionError as e:
-            raise UserError(str(e))
+        name = query.get("q", "").strip()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            # TuneIn (Apple Music radio and more) next to radio-browser; it
+            # never holds up or breaks the search.
+            tunein = pool.submit(stations.search_tunein, name) if name else None
+            error = None
+            try:
+                found = stations.search(name, query.get("country", ""))
+                if name and not found and query.get("country"):
+                    found = stations.search(name)  # not in this country: look everywhere
+            except ConnectionError as e:
+                found, error = [], e
+            more = tunein.result() if tunein else []
+        if error and not more:
+            raise UserError(str(error))
+        return {"stations": found + more}
 
     def play(self, data: dict):
         sb, slot = self._speaker(data), self._slot(data)
@@ -117,11 +125,18 @@ class Api:
     def assign(self, data: dict):
         sb, slot = self._speaker(data), self._slot(data)
         url = self._resolve(data)
-        name = str(data.get("name") or "").strip()[:100] or f"Preset {slot % 10}"
+        name = str(data.get("name") or "").strip()[:100]
+        favicon = str(data.get("favicon") or "").strip()
+        if favicon and not favicon.startswith(("http://", "https://")):
+            raise UserError("The logo address must start with http:// or https://")
+        if hls.is_tunein(url) and not (name and favicon):
+            found = hls.tunein_meta(url)
+            name, favicon = name or found.get("name", "")[:100], favicon or found.get("favicon", "")
+        name = name or f"Preset {slot % 10}"
         targets = [s for s in self.speakers.values() if s.device_id] if data.get("all") else [sb]
         failed = []
         for target in targets:
-            if not target.assign(slot, url, name, str(data.get("favicon") or "")):
+            if not target.assign(slot, url, name, favicon):
                 failed.append(target.friendly)
         if failed:
             raise UserError(f"Saved, but not yet stored on: {', '.join(failed)}. It is retried when the bridge restarts.")
