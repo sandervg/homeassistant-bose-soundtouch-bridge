@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.1
+
+Your configuration keeps working. Nothing to do after the update.
+
+**New**
+
+- **Second station in the configuration:** `preset_1_double_url` …
+  `preset_6_double_url` (with `_name` and `_favicon`), at the top or per
+  speaker, next to the page's "Six more". A station picked in the page still
+  wins, until you edit that button in the configuration.
+- **A music note for stations without a logo**, on the speaker and in the page.
+  The bridge serves it itself over plain http (relay port, 8767). Home
+  Assistant preset buttons show the station logo, or a music-note icon.
+
 ## 2.0.0
 
 Your configuration, entity IDs and automations keep working. Nothing to do

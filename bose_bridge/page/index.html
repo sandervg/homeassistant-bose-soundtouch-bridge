@@ -36,6 +36,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .edit svg{width:16px;height:16px}
 .logo{width:54px;height:54px;border-radius:12px;display:grid;place-items:center;background:var(--line);font-weight:650;font-size:1.3rem;overflow:hidden;flex:none}
 .logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.logo img.note{background:none}
 .empty .logo{background:none;border:1.5px dashed var(--line);color:var(--dim)}
 .name{font-size:.9rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .empty .name{color:var(--dim)}
@@ -96,7 +97,9 @@ function icon(d){const s=document.createElementNS("http://www.w3.org/2000/svg","
 const POWER="M12 3v9M6.3 7a8 8 0 1 0 11.4 0", PENCIL="M4 20l1-4L16 5l3 3L8 19z", SOUND="M4 10v4h4l5 4V6L8 10zM17 9a4 4 0 0 1 0 6", MUTED="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4";
 function logo(name,src){
   const box=el("span",{className:"logo",ariaHidden:"true"}), letter=(name||"?").trim().charAt(0).toUpperCase();
-  if(/^https?:/.test(src||"")){const i=el("img",{src,alt:"",loading:"lazy",referrerPolicy:"no-referrer"});i.onerror=()=>box.replaceChildren(letter);box.append(i)}else box.append(letter);
+  const note=()=>el("img",{src:"note.png",alt:"",className:"note"});
+  if(name==="+")box.append(letter);
+  else if(/^https?:/.test(src||"")){const i=el("img",{src,alt:"",loading:"lazy",referrerPolicy:"no-referrer"});i.onerror=()=>box.replaceChildren(note());box.append(i)}else box.append(note());
   return box}
 let toastTimer;
 function toast(msg){const t=$("toast");t.textContent=msg;if(t.matches(":popover-open"))t.hidePopover();t.showPopover();clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidePopover(),5000)}

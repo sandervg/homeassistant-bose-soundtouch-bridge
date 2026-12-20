@@ -45,12 +45,18 @@ press starts the normal station at once, a second press within 1.5 seconds
 switches to the other one. Buttons without a second station work as before.
 Home Assistant gets `preset_1_double` … `preset_6_double` from the Preset
 Pressed event entity.
+You can also set the second station in the configuration:
+`preset_1_double_url` … `preset_6_double_url` (with `_name` and `_favicon`),
+at the top or per speaker, just like `preset_N_url`.
+
+A station without a logo shows a music note on the speaker and in the page.
 
 #### https stations
 
 SoundTouch firmware cannot play `https://`. The bridge fetches those stations
 and passes them to the speaker over your own network, on port 8767. That port
-only opens when one of your stations needs it, and only serves those stations.
+only opens when one of your stations needs it (an https station, or the
+music-note logo), and only serves those stations and that logo.
 
 - `relay_port`: another port, when 8767 is taken.
 - `relay_https: false`: switch it off.

@@ -101,12 +101,14 @@ def publish_discovery(
             "object_id": unique,
             "default_entity_id": f"button.{unique}".lower(),
             "command_topic": f"{cmd_base}/{n}/command",
-            "icon": "mdi:radio",
+            "icon": "mdi:music-note",
             "device": device,
             "availability_topic": availability_topic,
             "payload_available": "online",
             "payload_not_available": "offline",
         }
+        if url and str(meta.get("favicon") or "").startswith(("http://", "https://")):
+            cfg["entity_picture"] = meta["favicon"]
         topic = f"homeassistant/button/{unique}/config"
         client.publish(topic, json.dumps(cfg), qos=1, retain=True)
 

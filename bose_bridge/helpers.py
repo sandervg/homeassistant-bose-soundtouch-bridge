@@ -35,15 +35,16 @@ clean_url = _clean_url
 
 def _sanitize_cfg_urls(cfg: dict):
     """Sanitize all preset URLs in the config."""
-    for n in range(1, 7):
-        key = f"preset_{n}_url"
+    keys = [f"preset_{n}{kind}_url" for n in range(1, 7) for kind in ("", "_double")]
+    for key in keys:
         if key in cfg:
             cfg[key] = _clean_url(cfg[key])
-    
+
     if "speakers" in cfg and isinstance(cfg["speakers"], list):
         for s in cfg["speakers"]:
-            for n in range(1, 7):
-                k = f"preset_{n}_url"
+            if not isinstance(s, dict):
+                continue
+            for k in keys:
                 if k in s:
                     s[k] = _clean_url(s[k])
 

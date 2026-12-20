@@ -1,6 +1,6 @@
 name: "Bose SoundTouch Bridge"
 description: "Brings preset buttons back to life on Bose SoundTouch speakers after the Bose cloud retirement (2026). Maps each preset to a stream URL and pushes via local UPnP."
-version: "2.0.0"
+version: "2.0.1"
 slug: "bose_bridge"
 url: "https://github.com/sandervg/homeassistant-bose-soundtouch-bridge"
 init: false
@@ -46,6 +46,24 @@ schema:
   preset_6_url: str?
   preset_6_name: str?
   preset_6_favicon: str?
+  preset_1_double_url: str?
+  preset_1_double_name: str?
+  preset_1_double_favicon: str?
+  preset_2_double_url: str?
+  preset_2_double_name: str?
+  preset_2_double_favicon: str?
+  preset_3_double_url: str?
+  preset_3_double_name: str?
+  preset_3_double_favicon: str?
+  preset_4_double_url: str?
+  preset_4_double_name: str?
+  preset_4_double_favicon: str?
+  preset_5_double_url: str?
+  preset_5_double_name: str?
+  preset_5_double_favicon: str?
+  preset_6_double_url: str?
+  preset_6_double_name: str?
+  preset_6_double_favicon: str?
   speakers:
     - host: str
       name: str?
@@ -69,3 +87,21 @@ schema:
       preset_6_url: str?
       preset_6_name: str?
       preset_6_favicon: str?
+      preset_1_double_url: str?
+      preset_1_double_name: str?
+      preset_1_double_favicon: str?
+      preset_2_double_url: str?
+      preset_2_double_name: str?
+      preset_2_double_favicon: str?
+      preset_3_double_url: str?
+      preset_3_double_name: str?
+      preset_3_double_favicon: str?
+      preset_4_double_url: str?
+      preset_4_double_name: str?
+      preset_4_double_favicon: str?
+      preset_5_double_url: str?
+      preset_5_double_name: str?
+      preset_5_double_favicon: str?
+      preset_6_double_url: str?
+      preset_6_double_name: str?
+      preset_6_double_favicon: str?

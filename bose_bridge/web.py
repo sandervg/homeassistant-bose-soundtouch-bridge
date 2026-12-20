@@ -20,6 +20,7 @@ from bose_bridge.store import ALL_SLOTS
 
 INGRESS_CLIENTS = {"172.30.32.2", "127.0.0.1"}
 PAGE = os.path.join(os.path.dirname(__file__), "page", "index.html")
+NOTE = os.path.join(os.path.dirname(__file__), "page", "note.png")
 KEYS = {"POWER", "MUTE"}
 MAX_BODY = 16384
 
@@ -184,6 +185,9 @@ def make_server(api: Api, port: int, allowed_clients: set[str] | None) -> Thread
             path = "/" + url.path.lstrip("/")
             if path in GET_ROUTES:
                 self._call(GET_ROUTES[path], {k: v[0] for k, v in parse_qs(url.query).items()})
+            elif path == "/note.png":
+                with open(NOTE, "rb") as f:
+                    self._send(200, f.read(), "image/png")
             elif path in ("/", "/index.html"):
                 with open(PAGE, "rb") as f:
                     self._send(200, f.read(), "text/html; charset=utf-8")

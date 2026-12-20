@@ -3,9 +3,11 @@ the local network, because SoundTouch firmware cannot play TLS streams.
 
 Only URLs the bridge registered itself are served (the path is a hash of the
 URL), so this is not an open proxy. The port opens when the first https://
-station is used, never before.
+station is used, or when a station without a logo needs the default one
+(/note.png, a music note the speaker can fetch over plain http).
 """
 import hashlib
+import os
 import socket
 import threading
 import time
@@ -16,6 +18,7 @@ DEFAULT_RELAY_PORT = 8767
 USER_AGENT = "homeassistant-bose-soundtouch-bridge"
 CHUNK = 8192
 MAX_RECONNECTS = 5
+NOTE_PATH = os.path.join(os.path.dirname(__file__), "page", "note.png")
 
 
 def local_ip_for(host: str) -> str:
@@ -100,6 +103,15 @@ class Relay:
                 self._server.server_close()
                 self._server = None
 
+    def note_url(self, speaker_host: str) -> str | None:
+        """http URL of the default music-note logo, as the speaker sees it."""
+        if not self.enabled or not self.start():
+            return None
+        try:
+            return f"http://{local_ip_for(speaker_host)}:{self.port}/note.png"
+        except OSError:
+            return None
+
     def url_for(self, url: str, speaker_host: str) -> str | None:
         """Register an https URL; return the http URL the speaker can play."""
         if not self.enabled or not self.start():
@@ -124,13 +136,31 @@ def _handler(relay: Relay):
                 self.send_error(404)
             return url
 
+        def _note(self, body: bool) -> bool:
+            if self.path.split("?")[0] != "/note.png":
+                return False
+            with open(NOTE_PATH, "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "max-age=86400")
+            self.end_headers()
+            if body:
+                self.wfile.write(data)
+            return True
+
         def do_HEAD(self):
+            if self._note(False):
+                return
             if self._target():
                 self.send_response(200)
                 self.send_header("Content-Type", "audio/mpeg")
                 self.end_headers()
 
         def do_GET(self):
+            if self._note(True):
+                return
             url = self._target()
             if not url:
                 return

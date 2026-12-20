@@ -56,6 +56,7 @@ The image is published as `ghcr.io/sandervg/bose-soundtouch-bridge:latest`
 
 Config is via environment variables — same options as the add-on, in
 UPPER_SNAKE form: `BOSE_HOST`, `PRESET_1_URL` … `PRESET_6_URL`,
+`PRESET_1_DOUBLE_URL` … `PRESET_6_DOUBLE_URL` (second station, press twice),
 `SYNC_PRESETS_ON_STARTUP`, `FILL_EMPTY_PRESETS`, `RELAY_HTTPS`,
 `RELAY_PORT`, `MQTT_HOST`, `MQTT_PORT`, `MQTT_USERNAME`, `MQTT_PASSWORD`.
 Docker only: `WEB_PORT` (the page) and the `/data` volume, which keeps the

@@ -51,6 +51,9 @@ def load_options() -> dict[str, Any]:
         cfg[f"preset_{n}_url"] = _clean_url(os.environ.get(f"PRESET_{n}_URL", ""))
         cfg[f"preset_{n}_name"] = os.environ.get(f"PRESET_{n}_NAME", "").strip()
         cfg[f"preset_{n}_favicon"] = os.environ.get(f"PRESET_{n}_FAVICON", "").strip()
+        cfg[f"preset_{n}_double_url"] = _clean_url(os.environ.get(f"PRESET_{n}_DOUBLE_URL", ""))
+        cfg[f"preset_{n}_double_name"] = os.environ.get(f"PRESET_{n}_DOUBLE_NAME", "").strip()
+        cfg[f"preset_{n}_double_favicon"] = os.environ.get(f"PRESET_{n}_DOUBLE_FAVICON", "").strip()
 
     # Load from options.json if exists (Supervisor)
     if os.path.exists(OPTIONS_PATH):

@@ -86,13 +86,16 @@ class SpeakerBridge:
         """Build a map of preset_id -> {url, name, favicon} for this speaker."""
         res = {}
         for n in range(1, 7):
-            url = self.config.get(f"preset_{n}_url")
-            if url:
-                res[n] = {
-                    "url": url,
-                    "name": self.config.get(f"preset_{n}_name"),
-                    "favicon": self.config.get(f"preset_{n}_favicon"),
-                }
+            # preset_N_* is the button, preset_N_double_* its second station
+            # (slot N + 10), the same slots the page's "Six more" uses.
+            for slot, key in ((n, f"preset_{n}"), (n + SECOND_ROW, f"preset_{n}_double")):
+                url = self.config.get(f"{key}_url")
+                if url:
+                    res[slot] = {
+                        "url": url,
+                        "name": self.config.get(f"{key}_name"),
+                        "favicon": self.config.get(f"{key}_favicon"),
+                    }
         return res
 
     def _update_ha_status(self, key: str, value: str, retain: bool = True):
@@ -163,6 +166,9 @@ class SpeakerBridge:
             if not (meta.get("name") and meta.get("favicon")):
                 found = lookup_station(url)
                 meta = {k: meta.get(k) or found.get(k) or "" for k in ("name", "favicon")}
+            if not meta.get("favicon") and self.relay:
+                # No logo anywhere: our own music note, over plain http.
+                meta = {**meta, "favicon": self.relay.note_url(self.host) or ""}
             didl = build_didl(url, meta, play_url)
 
             if not self.av:
